@@ -61,19 +61,19 @@
 
 ## 校验命令
 
-下列命令均从 workspace 根目录运行。在本仓库默认位置下，可完整复制：
+下列命令均从主工作区根目录（含 `skills/` 的目录）运行；请先在终端进入实际 checkout 路径：
 
 ```powershell
-Set-Location "D:\Agent Repo\Mozhi-s-AgentWorkspace"
 python skills/ppt-deep-search/verify_dependencies.py
 ```
 
-Source Understanding HTML 写完后，把示例中的 `demo` 替换为实际任务名，再运行：
+Source Understanding HTML 写完后，把 `<run-id>` 替换为本轮运行目录名，再运行：
 
 ```powershell
-Set-Location "D:\Agent Repo\Mozhi-s-AgentWorkspace"
 python skills/ppt-deep-search/scripts/validate_source_understanding_html.py ".tmp/runs/<run-id>/ppt-deep-search/review/source_understanding_review.html" all ".tmp/runs/<run-id>/ppt-deep-search/review/source-understanding-images"
 ```
+
+这里交付的是用于来源审批的翻页审阅 HTML，采用 `section.slide` 结构；上述入口逐页导出 PNG，检查键盘翻页与部分图片缩放条件。命令通过后仍须由未参与制作的独立 checker 实际查看截图，逐页写入 `Primary Visual Checks`，给出 `PASS` 后才进入用户审批。
 
 ## 完成标准
 

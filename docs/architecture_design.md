@@ -79,9 +79,8 @@ Source Understanding 建模层
 
 不要新增额外的 PPT 内容简报、页数规划、目录规划、SCQA 或逐页观点交接物。运行规则改变时，应同步复核 `SKILL.md`、reference、agent TOML、validators 与 forward-test judge expectations；本页面只解释已存在的行为契约，不替代它们。
 
-子仓依赖与契约检查从 workspace 根目录运行：
+子仓依赖与契约检查从主工作区根目录（含 `skills/` 的目录）运行，请先进入实际 checkout 路径：
 
 ```powershell
-Set-Location "D:\Agent Repo\Mozhi-s-AgentWorkspace"
 python skills/ppt-deep-search/verify_dependencies.py --skip-services
 ```
