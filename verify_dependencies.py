@@ -2,8 +2,8 @@
 """Dependency check for ppt-deep-search.
 
 This script is the stable host-facing dependency gate for the skill. Most
-validators use only the Python standard library; Source Understanding screenshot
-export also requires local Playwright with Chromium.
+validators use only the Python standard library; scrolling Report export uses the
+hw-ppt-gen-html Report exporter and local Playwright with Chromium.
 """
 
 from __future__ import annotations
@@ -26,6 +26,7 @@ def main() -> int:
     root = Path(__file__).resolve().parent
     workspace_root = root.parent.parent
     codex_agents_root = root / ".codex" / "agents"
+    report_exporter = workspace_root / "skills" / "hw-ppt-gen-html" / "scripts" / "render_html_report.py"
     required = [
         codex_agents_root / "web_source_capturer.toml",
         codex_agents_root / "paper_source_parser.toml",
@@ -33,14 +34,13 @@ def main() -> int:
         root / "SKILL.md",
         root / "docs" / "architecture_design.md",
         root / "scripts" / "validate_markdown_size.py",
-        root / "scripts" / "validate_source_understanding_html.py",
         root / "agents" / "openai.yaml",
         root / "references" / "source-understanding-html-ppt.md",
         workspace_root / "skills" / "web-article-capture" / "SKILL.md",
         workspace_root / "skills" / "web-article-capture" / "scripts" / "validate_capture_package.py",
         workspace_root / "skills" / "web-article-capture" / "references" / "output-contract.md",
         workspace_root / "skills" / "hw-ppt-gen-html" / "SKILL.md",
-        workspace_root / "skills" / "hw-ppt-gen-html" / "scripts" / "render_html_ppt.py",
+        report_exporter,
         workspace_root / "skills" / "grobid_pdf_skill" / "SKILL.md",
         root / "forward-tests" / "ppt-deep-search" / "README.md",
         root / "forward-tests" / "ppt-deep-search" / "main-agent-prompt.md",
@@ -111,8 +111,8 @@ def main() -> int:
         return 1
     safe_print(markdown_size_check.stdout.strip())
 
-    source_understanding_self_test = subprocess.run(
-        [sys.executable, str(root / "scripts" / "validate_source_understanding_html.py"), "--self-test"],
+    report_exporter_self_test = subprocess.run(
+        [sys.executable, str(report_exporter), "--self-test"],
         cwd=root,
         text=True,
         encoding="utf-8",
@@ -120,11 +120,11 @@ def main() -> int:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
-    if source_understanding_self_test.returncode != 0:
-        print("[ERROR] Source Understanding HTML image exporter self-test failed:")
-        safe_print((source_understanding_self_test.stdout + source_understanding_self_test.stderr).strip())
+    if report_exporter_self_test.returncode != 0:
+        print("[ERROR] Source Understanding Report exporter self-test failed:")
+        safe_print((report_exporter_self_test.stdout + report_exporter_self_test.stderr).strip())
         return 1
-    safe_print(source_understanding_self_test.stdout.strip())
+    safe_print(report_exporter_self_test.stdout.strip())
 
     playwright_check = subprocess.run(
         [
@@ -158,7 +158,7 @@ def main() -> int:
 
     print("[OK] Python standard library dependencies available for text validators.")
     print("[OK] No required external services or hardware dependencies.")
-    print("[OK] Source Understanding HTML screenshot export is part of ppt-deep-search runtime.")
+    print("[OK] Source Understanding scrolling Report export uses hw-ppt-gen-html/scripts/render_html_report.py.")
     if args.skip_services:
         print("[OK] --skip-services accepted; local dependency checks still ran.")
     return 0

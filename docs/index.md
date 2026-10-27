@@ -1,6 +1,6 @@
 # PPT 深度研究
 
-`ppt-deep-search` 用于在生成 PPT 前完成来源理解审阅。它把论文、网页、PDF、Markdown 或仓库材料整理成 `source_understanding_review.html`，帮助人类先确认技术理解、来源证据、图片材料和证据边界。
+`ppt-deep-search` 用于在生成 PPT 前完成来源理解审阅。它把论文、网页、PDF、Markdown 或仓库材料整理成滚动式 HTML Report `source_understanding_review.html`，帮助人类先确认技术理解、来源证据、图片材料和证据边界。
 
 请从以下入口阅读：
 

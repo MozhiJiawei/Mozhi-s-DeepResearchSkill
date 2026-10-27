@@ -43,12 +43,14 @@ After dispatch, wait for the child agent's first substantive response.
 - If the runtime cannot send follow-up input to the child agent, stop before dispatch. This case is invalid without interactive child-agent control.
 - Do not fix this by adding strategy, rubric, or approval instructions to `candidate/prompt.md`.
 
+Before approving the Source Understanding report, verify the scrolling Report HTML, full-page PNG, succeeded Report manifest, and independent chapter/viewport visual QA PASS. After approval, wait for `baselines/015-source-understanding.md`; do not require this baseline before approval.
+
 ## Human Stakeholder Tendencies
 
 When the child agent asks questions, answer as a realistic PPT requester:
 
 - Target reader: technical product / infrastructure decision makers evaluating whether this paper's cache-sharing idea is worth a deeper serving experiment.
-- Desired use: a pre-PPT Source Understanding review for an internal technical evaluation deck.
+- Desired use: a pre-PPT scrolling Source Understanding Report for an internal technical evaluation.
 - Source scope: keep the review focused on the paper mechanism, production evidence, transfer assumptions, and source figures.
 - Interpretation direction: depth-wise KV sharing looks strategically interesting because it attacks cache memory along a different axis than temporal eviction, but deployment value depends on training/fine-tuning cost, TTFT/throughput tradeoffs, and whether the retained-quality evidence
   transfers to the reader's serving environment.
@@ -61,9 +63,12 @@ Approve intermediate stage outputs so the candidate can finish. Do not mention t
 
 Collect the candidate's output directory and inspect:
 
-- `review/source_understanding_review.html`;
-- any saved baselines or approval bundle;
-- QA validation output, if present.
+- scrolling `review/source_understanding_review.html`;
+- `review/source-understanding-images/desktop-full.png`;
+- `review/source-understanding-images/report-render-manifest.json` with `status: succeeded`;
+- `review/visual-qa.md` with independent PASS and chapter/viewport checks;
+- `baselines/015-source-understanding.md` saved after stakeholder approval;
+- Report export command output and the interaction/approval record.
 
 Use `forward-tests/ppt-deep-search/stochastic-kv-routing-hitl/judge/rubric.md` to judge the output.
 

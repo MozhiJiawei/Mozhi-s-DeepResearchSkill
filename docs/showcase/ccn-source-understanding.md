@@ -2,7 +2,7 @@
 
 这两份来源理解成果于 2026-10-16 归档，来自 CCN 快报流程的 `ppt-deep-search` 阶段：Ambi 对应记录 `DSH-20261013-112`，Maia 300 对应 `DSH-20261013-058`。本页根据各记录的来源选择、最终 HTML、独立 `visual-qa.md` 和 `015-source-understanding.md` 整理，保留与理解结果有关的信息。
 
-两份 HTML 均为 `hw-ppt-gen-html` 渲染的**滚动 Report**，没有 `section.slide`。原运行导出的是桌面整页 PNG 和 Report manifest；不能据此声称当前 Deck 的逐页截图/键盘翻页 gate 已通过。
+两份 HTML 均为 `hw-ppt-gen-html` 渲染的**滚动 Report**，没有 `section.slide`。原运行导出的是桌面整页 PNG 和 Report manifest，与当前来源理解报告的交付模式一致；历史导出与 QA 只对应归档版本，不能代替本次任务的 Report 验收，也不证明旧 Deck 的逐页截图/键盘翻页 gate 已通过。
 
 两份原运行 baseline 都由 **CCN Loop 主 agent 按该 Loop 的 HITL 代理授权批准，不是人类亲自审批**。这是集成运行的实际边界，不改变独立深研任务等待人类审批的契约。原运行 QA PASS 只证明记录中审查的桌面视觉范围，不是来源真实性、移动端或性能复现结论。
 

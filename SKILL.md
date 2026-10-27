@@ -30,7 +30,7 @@ description: >-
 - 这些SKILL都是配套委派子agent使用的，主agent禁止加载查阅细节
 - 网页来源抓取使用 workspace skill：`web-article-capture`。
 - 论文解析使用 workspace skill：`grobid-docling-pdf`（仓库路径：`skills/grobid_pdf_skill/SKILL.md`）。
-- Source Understanding HTML deck 生成使用 workspace skill：`hw-ppt-gen-html`。
+- Source Understanding HTML report 生成使用 workspace skill：`hw-ppt-gen-html`。
 - 优先使用工作区中的现有文件；无法找到所需 Skill 时，可将子 Skill clone 到当前工作根目录内使用，不得写入 `.tmp/` 根目录或另建工作目录
   - https://github.com/MozhiJiawei/web-article-capture
   - https://github.com/MozhiJiawei/hw-ppt-gen-html
@@ -38,9 +38,9 @@ description: >-
 
 ## 工作流程
 
-### 制作 Source Understanding 审阅 deck
+### 制作 Source Understanding 审阅 report
 
-加载 `references/source-understanding-html-ppt.md`，按其中的 Codex custom agent 与动态占位约定委派子 agent 做内容解析和 HTML deck 制作。
+加载 `references/source-understanding-html-ppt.md`，按其中的 Codex custom agent 与动态占位约定委派子 agent 做内容解析和 HTML report 制作。
 用户批准 Source Understanding 后，本 skill 的职责结束。后续是否生成 PPT 由用户另行请求 PPT-GEN。
 
 ## 工作区

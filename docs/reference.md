@@ -8,7 +8,7 @@
 
 ## 最新 CCN 集成成果：滚动式来源理解 Report
 
-以下两份成果来自真实 CCN 集成运行的 Source Understanding 阶段，内容、来源选择、独立视觉 QA 和审批 baseline 均有原记录。渲染由 `hw-ppt-gen-html` 的 Report 模式完成，采用连续章节和桌面整页 PNG；**它们不是当前 `section.slide` Deck 契约的验收样例**。
+以下两份成果来自真实 CCN 集成运行的 Source Understanding 阶段，内容、来源选择、独立视觉 QA 和审批 baseline 均有原记录。渲染由 `hw-ppt-gen-html` 的 Report 模式完成，采用连续章节和桌面整页 PNG，与当前来源理解报告的滚动交付模式一致；它们是历史运行成果，不代替本次任务的导出和独立视觉验收。
 
 原运行 baseline 由 CCN Loop 主 agent 按该 Loop 的 HITL 代理规则批准，**不是人类亲自审批**。这里展示真实集成交付，不把该代理规则推广为独立调用本 skill 时的人类审批替代。
 
@@ -33,7 +33,7 @@
 
 ## 历史 Deck 展示
 
-以下历史样例只引用 `docs/showcase/latest/` 下的发布副本。forward-test 的运行目录只作为刷新来源，文档中不直接依赖临时运行产物。
+以下历史样例只引用 `docs/showcase/latest/` 下的发布副本。它们采用旧版翻页 Deck 结构，不代表当前 Report 输出契约。forward-test 的运行目录只作为刷新来源，文档中不直接依赖临时运行产物。
 
 每个样例只归档 Source Understanding HTML 及其必要静态资源。公开副本没有附带截图、独立 QA 记录或用户审批 baseline，因此本页不把 HTML 可打开等同于整条流程已验收。
 

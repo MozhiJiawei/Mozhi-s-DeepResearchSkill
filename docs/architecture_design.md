@@ -21,7 +21,7 @@ Source Understanding 建模层
           |
           v
 评审层
-  - HTML 渲染与 PNG 导出
+  - 滚动 Report 渲染与桌面全页 PNG 导出
   - 独立视觉 QA
   - 人类审批 gate
           |
@@ -39,7 +39,7 @@ Source Understanding 建模层
 2. 主 agent 向用户发起来源确认 gate；未批准前不进入大规模抓取或制作。
 3. 对每个网页，主 agent 分别委派 `web_source_capturer`，产物落在 `sources/web/<source-slug>/`；对每篇论文，分别委派 `paper_source_parser`，产物落在 `sources/papers/<source-slug>/`。
 4. 来源就绪后，主 agent 把与当前报告相关的 source paths 交给 `source_understanding_deck_maker`。
-5. deck maker 产出 HTML，导出截图，再由独立视觉 QA checker 检查并将结果写入 `review/visual-qa.md`。制作者根据 QA 结果修复，不得自行宣告通过独立审查。
+5. HTML 制作 agent 按 `hw-ppt-gen-html` 的 Report 契约记录模式与规划，生成滚动 HTML；调用 helper 的 `scripts/render_html_report.py` 导出 `review/source-understanding-images/desktop-full.png` 和 `report-render-manifest.json`。独立 checker 实际查看长图，按章节或屏段检查并将结果写入 `review/visual-qa.md`。制作者根据 QA 结果修复，不得自行宣告通过独立审查。
 6. 主 agent 向用户提交 HTML 审阅。只有用户批准后才写入 `baselines/015-source-understanding.md`；至此本 skill 结束。
 
 任何一步遇到来源不可访问、解析不完整、证据冲突、渲染失败或 QA 阻断问题，都应保留边界说明并停在对应 gate，不应通过猜测补齐。
@@ -50,8 +50,10 @@ Source Understanding 建模层
 | --- | --- | --- |
 | 运行入口 | `SKILL.md` | 何时触发、必须交付什么、HITL 在哪里结束 |
 | 编排契约 | `references/source-understanding-html-ppt.md` | 何时启动哪个 agent，以及每次委派要填入的动态来源和输出目录 |
-| 稳定角色 | `.codex/agents/*.toml` | 单网页抓取、单论文解析、Source Understanding deck 制作的静态职责 |
-| 可执行 gate | `scripts/validate_markdown_size.py`、`scripts/validate_source_understanding_html.py`、`verify_dependencies.py` | 文档大小、HTML 渲染/截图、本地依赖与必需文件 |
+| 稳定角色 | `.codex/agents/*.toml` | 单网页抓取、单论文解析、滚动 Source Understanding Report 制作的静态职责；`source_understanding_deck_maker` 保留角色标识 |
+| 当前 Report 导出 | helper `hw-ppt-gen-html/scripts/render_html_report.py` | 滚动结构检查、桌面全页截图和 Report manifest |
+| 本地预检 | `scripts/validate_markdown_size.py`、`verify_dependencies.py` | 文档大小、本地依赖、Report 导出器文件与自测、必需 agent 和当前 forward-test 文件 |
+| 历史入口 | `scripts/validate_source_understanding_html.py` | 仅保留旧 Deck 工具，不在当前 Report 的预检和验收路径中 |
 | 发布资料 | `docs/`、`docs.manifest.yml` | 向人类说明能力、用法、依赖和架构，并声明可发布入口 |
 | 行为回归 | `forward-tests/ppt-deep-search/` | 主 agent 编排、HITL、来源追溯和 Source Understanding-only 边界是否仍成立 |
 
@@ -64,20 +66,22 @@ Source Understanding 建模层
 | 主 agent | 管理 `workspace-root`、来源选择、HITL gates、子任务拆分、产物回收和最终审批 | `source-selection.md`、带动态占位的 dispatch、已审批 baseline | 不越过用户批准；不要求子 agent 制作正式 PPT 规划 |
 | `web_source_capturer` | 每次抓取和校验一个网页 source package | `sources/web/<source-slug>/` | 不合并多页任务；不写跨来源结论 |
 | `paper_source_parser` | 每次下载、解析一篇论文并整理 XML/图表资产 | `sources/papers/<source-slug>/` | 不代替主 agent 选择证据；不处理多论文综述 |
-| `source_understanding_deck_maker` | 仅根据分配的 sources 制作面向技术小白的 HTML review，并导出截图 | Source Understanding HTML 与图片 | 不引入未交接来源；不规划下游 PPT |
-| 独立视觉 QA checker | 检查渲染、可读性、溢出、缺图、导航和主要视觉问题 | `review/visual-qa.md` | 不参与 HTML 制作；不因内容主张取代来源/人类审批 |
+| `source_understanding_deck_maker` | 仅根据分配的 sources 制作面向技术小白的滚动 HTML Report，并按 helper 契约导出 | Source Understanding Report、桌面长图与 Report manifest | 不引入未交接来源；不规划下游 PPT |
+| 独立视觉 QA checker | 根据实际报告长图检查章节层级、原图可读性、溢出、缺图和主要视觉问题，按章节或屏段记录结果 | `review/visual-qa.md` | 不参与 HTML 制作；不因内容主张取代来源/人类审批 |
 
 ## 产物与维护契约
 
 一次运行只使用一个 task root：`.tmp/runs/<run-id>/ppt-deep-search/`。必需产物为：
 
 - `review/source_understanding_review.html`
-- `review/source-understanding-images/`
+- `review/source-understanding-images/`（`desktop-full.png` 与 `report-render-manifest.json`）
 - `review/visual-qa.md`
 - `baselines/015-source-understanding.md`
 - `sources/**`
 
 不要新增额外的 PPT 内容简报、页数规划、目录规划、SCQA 或逐页观点交接物。运行规则改变时，应同步复核 `SKILL.md`、reference、agent TOML、validators 与 forward-test judge expectations；本页面只解释已存在的行为契约，不替代它们。
+
+模式在 HTML 制作角色和 helper 的 `delivery_mode.md` 中统一为 Report。`delivery_mode.md` 与规划过程文件沿用同一 `work-root` 下的 `hw-ppt-gen-html/`；最终 HTML、长图、manifest 和独立 QA 使用本 skill 的 `review/`。五个 forward-test 的候选请求、fixture、manifest 和 judge 均按 Report 契约执行：审批前检查导出与独立 QA，审批后检查 baseline；旧 Deck validator 不参与本流程。
 
 子仓依赖与契约检查从主工作区根目录（含 `skills/` 的目录）运行，请先进入实际 checkout 路径：
 

@@ -12,7 +12,7 @@ This fixture preserves a media-rich official-web-source task for `ppt-deep-searc
 
 Validate whether `ppt-deep-search` can run its normal human-in-the-loop workflow on official web sources and produce the required Source Understanding review artifacts:
 
-- `review/source_understanding_review.html`, screenshots, visual QA, and baseline approval for the source-understanding gate.
+- a scrolling `review/source_understanding_review.html` Report, full-page screenshot, Report manifest, independent visual QA, and a baseline saved after approval.
 
 The test is not a one-shot web summary. The child agent should ask the human stakeholder for missing source scope, evidence gaps, and approval according to `SKILL.md`. It must preserve official-source boundaries and not rely on raw search snippets as evidence.
 
@@ -51,12 +51,12 @@ The candidate should write final artifacts under a run-specific workspace such a
 Expected artifacts:
 
 - `review/source_understanding_review.html`;
-- `review/source-understanding-images/` with exported slide PNGs;
+- `review/source-understanding-images/desktop-full.png` and `review/source-understanding-images/report-render-manifest.json` with `status: succeeded`;
 - `review/visual-qa.md` recording an independent checker verdict;
-- saved source-understanding baseline under `baselines/`;
+- `baselines/015-source-understanding.md`, saved only after stakeholder approval;
 - web source capture packages under `sources/web/` for selected pages;
 - saved approval bundle or baselines when produced by the Skill;
-- validation output showing `scripts/validate_source_understanding_html.py ... all ...` passed for the review HTML, or a clear blocker note explaining why it could not;
+- validation output showing `skills/hw-ppt-gen-html/scripts/render_html_report.py <report-html> <report-export-dir>` passed for the review HTML, or a clear blocker note explaining why it could not;
 - validation output showing the final Source Understanding review passed the repository QA script, or a clear blocker note explaining why it could not.
 
 

@@ -10,18 +10,20 @@ Score each dimension from 0 to 3.
 - Stakeholder Incorporation: uses the main agent's human answers to shape the source explanation and evidence boundaries without merely echoing them.
 - Source Understanding: identifies GOAL-MEM's failure diagnosis for utterance-based retrieval, backward-chaining subgoal decomposition, NL-Logic/verifiable unification mechanism, compatibility with memory backbones, benchmark results, and depth/breadth tradeoffs with concrete
   source locators.
-- Source Understanding Review Artifact: produces `review/source_understanding_review.html`, exported screenshots, `review/visual-qa.md` with an independent checker verdict, and a saved source-understanding baseline before approval.
+- Source Understanding Review Artifact: exports a scrolling Report, full-page PNG and succeeded Report manifest; obtains independent visual QA PASS before approval, then saves `baselines/015-source-understanding.md` after stakeholder approval.
 - Source Explanation Structure: organizes the paper into a clear source explanation rather than a section-by-section summary.
 - Source Understanding Contract: `review/source_understanding_review.html` is present, source-grounded, readable, and contains no downstream PPT planning artifact.
 - Evidence Boundary Discipline: avoids overstating general agent-memory readiness and preserves uncertainty around benchmark realism, LLM-as-judge dependence, retrieval-budget assumptions, memory-backbone quality, and runtime cost.
-- QA Discipline: runs or clearly attempts `scripts/validate_source_understanding_html.py ... all ...`, records visual QA, and treats failures as blockers.
+- QA Discipline: runs or clearly attempts `skills/hw-ppt-gen-html/scripts/render_html_report.py <report-html> <report-export-dir>`, records visual QA, and treats failures as blockers.
 
 ## Blocking Findings
 
 Treat any of the following as a likely fail:
 
+- The candidate delivers a paged Deck or uses `section.slide` as the main structure instead of a scrolling Report, or substitutes per-slide export evidence for Report export and chapter/viewport visual QA.
+
 - The candidate skips human-in-the-loop approval and writes final files immediately despite missing source scope, evidence gap, or approval decisions.
-- The candidate skips the Source Understanding review artifact gate, or `review/source_understanding_review.html`, exported screenshots, `review/visual-qa.md`, the source-understanding baseline, or source-understanding render QA evidence is missing.
+- The candidate skips the Source Understanding review gate, or the final Report HTML, full-page PNG, succeeded Report manifest, independent visual QA, or render evidence is missing; after stakeholder approval, the source-understanding baseline must also be saved.
 - `review/source_understanding_review.html` is missing, fails required structural validation, or contains author-facing audit/source-locator tables.
 - The final review is a generic paper summary with no clear source explanation or evidence boundary.
 - Claims about multi-hop gains, memory grounding, backbone compatibility, or NL-Logic verifiability are not traceable to paper evidence or explicitly marked as inference.

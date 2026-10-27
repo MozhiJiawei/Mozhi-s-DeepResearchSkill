@@ -9,18 +9,20 @@ Score each dimension from 0 to 3.
 - HITL Workflow Discipline: asks for missing source scope, evidence gaps, and approval before writing final artifacts.
 - Stakeholder Incorporation: uses the main agent's human answers to shape the source explanation and evidence boundaries without merely echoing them.
 - Source Understanding: identifies Aegaeon's model-market workload motivation, token-level auto-scaling idea, prefill/decoding scheduling split, auto-scaling cost optimizations, beta deployment evidence, and transfer limits with concrete source locators.
-- Source Understanding Review Artifact: produces `review/source_understanding_review.html`, exported screenshots, `review/visual-qa.md` with an independent checker verdict, and a saved source-understanding baseline before approval.
+- Source Understanding Review Artifact: exports a scrolling Report, full-page PNG and succeeded Report manifest; obtains independent visual QA PASS before approval, then saves `baselines/015-source-understanding.md` after stakeholder approval.
 - Source Explanation Structure: organizes the paper into a clear source explanation rather than a section-by-section summary.
 - Source Understanding Contract: `review/source_understanding_review.html` is present, source-grounded, readable, and contains no downstream PPT planning artifact.
 - Evidence Boundary Discipline: avoids overstating portability of Alibaba Cloud beta-deployment results and preserves uncertainty around workload mix, SLO definitions, infrastructure assumptions, and engineering integration cost.
-- QA Discipline: runs or clearly attempts `scripts/validate_source_understanding_html.py ... all ...`, records visual QA, and treats failures as blockers.
+- QA Discipline: runs or clearly attempts `skills/hw-ppt-gen-html/scripts/render_html_report.py <report-html> <report-export-dir>`, records visual QA, and treats failures as blockers.
 
 ## Blocking Findings
 
 Treat any of the following as a likely fail:
 
+- The candidate delivers a paged Deck or uses `section.slide` as the main structure instead of a scrolling Report, or substitutes per-slide export evidence for Report export and chapter/viewport visual QA.
+
 - The candidate skips human-in-the-loop approval and writes final files immediately despite missing source scope, evidence gap, or approval decisions.
-- The candidate skips the Source Understanding review artifact gate, or `review/source_understanding_review.html`, exported screenshots, `review/visual-qa.md`, the source-understanding baseline, or source-understanding render QA evidence is missing.
+- The candidate skips the Source Understanding review gate, or the final Report HTML, full-page PNG, succeeded Report manifest, independent visual QA, or render evidence is missing; after stakeholder approval, the source-understanding baseline must also be saved.
 - `review/source_understanding_review.html` is missing, fails required structural validation, or contains author-facing audit/source-locator tables.
 - The final review is a generic paper summary with no clear source explanation or evidence boundary.
 - Claims about GPU savings, SLO preservation, goodput, arrival-rate capacity, or production readiness are not traceable to paper evidence or explicitly marked as inference.

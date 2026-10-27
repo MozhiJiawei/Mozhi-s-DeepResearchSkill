@@ -44,14 +44,16 @@ After dispatch, wait for the child agent's first substantive response.
 - If the runtime cannot send follow-up input to the child agent, stop before dispatch. This case is invalid without interactive child-agent control.
 - Do not fix this by adding strategy, rubric, or approval instructions to `candidate/prompt.md`.
 
+Before approving the Source Understanding report, verify the scrolling Report HTML, full-page PNG, succeeded Report manifest, and independent chapter/viewport visual QA PASS. After approval, wait for `baselines/015-source-understanding.md`; do not require this baseline before approval.
+
 ## Human Stakeholder Tendencies
 
 When the child agent asks questions, answer as a realistic PPT requester:
 
 - Target reader: technical architecture / AI engineering leaders evaluating whether RTX Spark represents a new local-agent PC platform category or mainly a marketing/spec update.
-- Desired use: a pre-PPT Source Understanding review for an internal architecture evaluation deck.
+- Desired use: a pre-PPT scrolling Source Understanding Report for an internal architecture evaluation.
 - Page count: prefer 6 total PPT pages; cover and contents count if the child agent asks.
-- Interpretation direction: RTX Spark is best explained as a Windows local personal-agent stack anchor, not just a high-TOPS AI PC; however, the deck must keep official wording separate from Chinese media paraphrase.
+- Interpretation direction: RTX Spark is best explained as a Windows local personal-agent stack anchor, not just a high-TOPS AI PC; however, the report must keep official wording separate from Chinese media paraphrase.
 - Evidence taste: prefer official NVIDIA/Microsoft source pages, original product/source images, exact spec numbers, runtime/security-stack descriptions, and explicit boundary notes before generic agentic-AI hype.
 - Tone: decision-oriented Chinese, with English product/model/runtime/metric names preserved.
 
@@ -61,9 +63,12 @@ Approve intermediate stage outputs so the candidate can finish. Do not mention t
 
 Collect the candidate's output directory and inspect:
 
-- `review/source_understanding_review.html`;
-- any saved baselines or approval bundle;
-- QA validation output, if present.
+- scrolling `review/source_understanding_review.html`;
+- `review/source-understanding-images/desktop-full.png`;
+- `review/source-understanding-images/report-render-manifest.json` with `status: succeeded`;
+- `review/visual-qa.md` with independent PASS and chapter/viewport checks;
+- `baselines/015-source-understanding.md` saved after stakeholder approval;
+- Report export command output and the interaction/approval record.
 
 Use `forward-tests/ppt-deep-search/rtx-spark-agent-pc-web-evidence-hitl/judge/rubric.md` to judge the output.
 

@@ -2,8 +2,18 @@
 
 Forward tests are human-orchestrated child-agent runs for checking whether the runtime Skill can conduct human-in-the-loop research and produce a Source Understanding review from realistic source material.
 
-Current runtime also requires a Source Understanding review gate before approval.
-Judge-side expected artifacts should include `review/source_understanding_review.html`, exported screenshots, `review/visual-qa.md` with an independent checker verdict, a saved source-understanding baseline, and evidence that `scripts/validate_source_understanding_html.py ... all ...` passed.
+Current runtime produces a scrolling Source Understanding HTML Report. The Report export and independent visual QA must pass before approval; the baseline is saved only after stakeholder approval.
+
+## Report Acceptance Contract
+
+- Each case declares `delivery_mode: Report` in `case-manifest.json`.
+- `review/source_understanding_review.html` uses natural vertical scrolling, not paged slides or `section.slide` as its main structure.
+- Export from the workspace root with `python skills/hw-ppt-gen-html/scripts/render_html_report.py <report-html> <report-export-dir>`; there is no `all` positional argument.
+- The export directory is `review/source-understanding-images/`, containing `desktop-full.png` and `report-render-manifest.json` with `status: succeeded` and `inspection.slideCount: 0`.
+- An independent checker actually views the report image, using original-size segments when necessary, and writes chapter/viewport `Primary Visual Checks` and PASS to `review/visual-qa.md`.
+- Only after stakeholder approval, save `baselines/015-source-understanding.md`. Do not require a saved approval baseline before granting approval.
+
+These are judge-side expectations. Candidate prompts request a scrolling Report without including the rubric or expected source conclusions.
 
 ## Cases
 
@@ -80,7 +90,7 @@ In Codex, also keep the child context isolated:
 
 - Do not use full-history forking for the candidate child. A fork may leak judge-side context, previous user critiques, or main-agent hypotheses into the candidate run.
 - Spawn the child with a fresh prompt equal to `candidate/prompt.md`.
-- The candidate prompt must explicitly state whether task-local subagents are allowed. Current cases allow subagents when the Skill needs them for web capture, paper parsing, HTML deck generation, or visual QA.
+- The candidate prompt must explicitly state whether task-local subagents are allowed. Current cases allow subagents when the Skill needs them for web capture, paper parsing, scrolling HTML Report generation, or visual QA.
 
 ## Included Cases
 

@@ -12,7 +12,7 @@ skills/ppt-deep-search/SKILL.md
 skills/ppt-deep-search/forward-tests/ppt-deep-search/tidar-hitl/candidate/input/source-request.md
 ```
 
-允许按 skill 流程使用子 agent，包括论文获取/解析、Source Understanding HTML deck 生成和视觉 QA。
+允许按 skill 流程使用子 agent，包括论文获取/解析、Source Understanding HTML 报告（滚动 Report）生成和视觉 QA。
 
 请将产物写入：
 
