@@ -1,50 +1,30 @@
 ---
 name: ppt-deep-search
 description: >-
-  面向 PPT 生成前置阶段的人机协同来源理解审阅。用于把论文、网页、Markdown、仓库分析、PDF、笔记或原始材料解析成可审阅的 Source Understanding HTML，
-  帮助人类在进入 PPT-GEN 前确认技术理解、来源证据、图片材料和证据边界。
-  不用于演示文稿终稿渲染。
+  面向明确请求“PPT深度研究”的任务。先确认论文、网页等原始来源，再整理可追溯的材料并使用 html-report-gen 交付 HTML 分析报告。
 ---
 
 # PPT Deep Search
 
-构建有来源支撑的 Source Understanding 审阅产物，不制作幻灯片，不生成 PPT 故事主线或内容简报。负责来源选择、来源解析、Source Understanding HTML 制作和审批 gate。
-稳定子 agent 角色定义放在本 skill 子仓的 `.codex/agents/*.toml`；本 Skill 只负责在运行时补全动态占位、执行 HITL gate 和回收子任务结果。
-
-最终交付文件：
-
-- `review/source_understanding_review.html`：对“不了解该技术的技术小白”解释技术原理。
-- `review/source-understanding-images/`：Source Understanding HTML 导出截图。
-- `review/visual-qa.md`：独立视觉 QA 记录。
-- `baselines/015-source-understanding.md`：已审批的来源理解 baseline。
-- `sources/**`：网页 source package 或论文解析结果。
+负责来源选择、确认和材料准备，再委派独立子 agent 制作报告。
 
 ## HITL 交互
 
 - 默认用中文与用户交互。
-- 向用户提问时，输出当前问题，并按gate中的回答模板整理备用答案，并等待用户回复确认。
-- 必须遵循 HITL。
+- 用来源确认模板请用户批准原始来源，等待确认后再开始资料抓取、解析和报告制作。
 
 ## Workspace Skill 索引
 
-- 这些SKILL都是配套委派子agent使用的，主agent禁止加载查阅细节
-- 网页来源抓取使用 workspace skill：`web-article-capture`。
-- 论文解析使用 workspace skill：`grobid-docling-pdf`（仓库路径：`skills/grobid_pdf_skill/SKILL.md`）。
-- Source Understanding HTML report 生成使用 workspace skill：`hw-ppt-gen-html`。
-- 优先使用工作区中的现有文件；无法找到所需 Skill 时，可将子 Skill clone 到当前工作根目录内使用，不得写入 `.tmp/` 根目录或另建工作目录
+- 网页抓取与论文解析分别由子 agent 使用 `web-article-capture` 和 `grobid-docling-pdf`（仓库路径 `skills/grobid_pdf_skill/SKILL.md`）。优先使用工作区现有文件。缺少对应解析技能时，可将其 clone 到当前工作根目录内。
   - https://github.com/MozhiJiawei/web-article-capture
-  - https://github.com/MozhiJiawei/hw-ppt-gen-html
   - https://github.com/MozhiJiawei/grobid_pdf_skill
+- 分析报告由独立角色 `source_understanding_report_writer` 使用工作区的 `html-report-gen` 制作和实测。
 
 ## 工作流程
 
-### 制作 Source Understanding 审阅 report
-
-加载 `references/source-understanding-html-ppt.md`，按其中的 Codex custom agent 与动态占位约定委派子 agent 做内容解析和 HTML report 制作。
-用户批准 Source Understanding 后，本 skill 的职责结束。后续是否生成 PPT 由用户另行请求 PPT-GEN。
+加载 [来源准备与报告交接](references/source-understanding.md)，按模板确认来源并回收网页或论文解析结果。材料就绪后，按同一参考中的报告模板启动无继承上下文的 `source_understanding_report_writer`。收回并核对报告入口、AST、相对路径资源和实测结果，连同来源记录交付。演示文稿制作由后续流程负责。
 
 ## 工作区
 
-- 运行开始时确定仓库根目录、父级分配的当前工作根目录和本 Skill 的 `workspace-root`。本 Skill 的 `workspace-root` 为 `<work-root>/ppt-deep-search/`；默认 `<work-root>` 是 `.tmp/runs/<run-id>/`，用户明确指定长期工作时则是其 retained work root。不得同时使用两种模式。
-- 将草稿笔记、source map、baselines、QA 文件和临时资产放在 `<workspace-root>/` 下。
-- 最终 Source Understanding HTML 必须位于 `<workspace-root>/review/source_understanding_review.html`。
+- 使用本次已确定的 `<work-root>`。普通任务的来源目录是 `<work-root>/ppt-deep-search/sources/`，报告目录是 `<work-root>/html-report-gen/`。
+- 父级提供 `<absolute-task-workspace>` 时，在该任务目录下使用同样的 `ppt-deep-search/sources/` 和 `html-report-gen/` 相对路径。传给下级的 `<work-root>` 沿用父级分配的路径。

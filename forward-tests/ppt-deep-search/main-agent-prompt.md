@@ -1,106 +1,37 @@
 ﻿# Main Agent Prompt: Run PPT Deep Search Forward Tests
 
-Your job is to orchestrate forward tests, not to solve PPT deep-search tasks yourself.
+## Case Discovery and Dispatch
 
-## Case Discovery
+Cases are immediate subdirectories of `forward-tests/ppt-deep-search/`. A valid case has `case-manifest.json`, `candidate/prompt.md`, and `candidate/input/`.
 
-Cases are immediate child directories under:
+Match a named case by directory or manifest ID. Otherwise, randomly choose three valid cases, or all cases if there are fewer than three. Run at most three candidates concurrently.
 
-```text
-forward-tests/ppt-deep-search/
-```
+Read the selected case's main-agent prompt and judge files. Start an isolated, interactive child agent that can receive follow-up input. If the runtime lacks this capability, report the blocker before dispatch.
 
-A valid case has:
+Use the case's `candidate/prompt.md` as the full prompt and substitute only these paths:
 
-```text
-case-manifest.json
-candidate/prompt.md
-candidate/input/
-```
+- `<absolute-workspace-root>` is the repository workspace root.
+- `<absolute-work-root>` is the assigned run root. The candidate passes this same path to its descendants.
+- `<absolute-case-output>` is the candidate's exclusive case output directory. Use the assigned run root for one case. For a batch, use a distinct case-ID directory under the same run root for each case.
 
-Ignore files at the suite root and ignore directories without `candidate/prompt.md`.
+Keep judge files, findings, previous runs, and orchestration advice out of the child prompt.
 
-## Default Run
+## Interactive Run
 
-When the user asks to run forward tests without specifying a case:
+The first substantive candidate response asks the stakeholder to confirm the proposed sources. Check this even when the input already names a paper or gives URLs.
 
-- randomly select 3 valid case directories when 3 or more exist, otherwise select all valid case directories;
-- spawn one child agent per selected case in parallel;
-- run at most 3 child agents concurrently.
+The candidate may choose and record proposed sources while preparing the question. Web capture, paper download and parsing, and report work start after the stakeholder confirms the selection.
 
-## Specific Case
+Answer the actual question with minimal stakeholder context. For numbered choices, give the number. A run that starts capture, parsing, or report work before confirmation fails the source gate.
 
-When the user asks to run a named case, match the name against the case directory name or `case-manifest.json` id.
+Assess the full child-agent messages and available workflow evidence. Leave explanation and evidence quality for final judgment.
 
-Run only that one case.
+After confirmation, wait for the candidate to finish. The candidate delegates source capture or parsing. Once the confirmed materials are ready, the candidate dispatches `source_understanding_report_writer` without inherited context and collects its verified report for delivery.
 
-## Orchestration Rules
+## Final Judgment
 
-- Start one interactive child-agent session per selected case.
-- Use a child-agent mechanism that can receive follow-up input from the main agent. Do not use a fire-and-forget worker mode for this suite.
-- Do not run candidate work in the main agent context.
-- Give each child agent only the exact text content of its case `candidate/prompt.md`.
-- Do not wrap, summarize, or annotate the candidate prompt. The candidate prompt itself must contain the required input path, repository `SKILL.md` path, output path, and whether task-local subagents are allowed.
-- Do not reveal judge-only files, prior generated outputs, or other case directories to a child agent.
-- Judge each completed case with its case rubric when present.
-- Write judgments under `.tmp/runs/<run-id>/ppt-deep-search/judgment.md`.
-- Judge strictly. Your goal is to find issues in the Skill and delivered artifacts, not to help the child pass the test.
+Apply the [shared acceptance contract](README.md#acceptance-contract) and the case rubric. Inspect the source-selection record and packages, the report HTML and resources, its `AST.md`, the report writer's dispatch and handoff, and the copy review and browser check evidence.
 
-## Interactive Run Protocol
+Check whether the report explains the mechanism, evidence, comparisons, and limits in terms the requester can use.
 
-After dispatch, wait for the child agent's first substantive response.
-
-- If it asks a human-facing question, answer only the question it asked. For numbered choices, choose the number and add at most one short stakeholder preference if needed.
-- If it requests intermediate approval, approve it and let the workflow continue.
-- Stop the run only when the child is fully out of control: wrong output directory, missing required artifact path, judge-file leakage, inability to continue, or responses that no longer follow the task.
-- Do not provide rewrite examples, expression patterns, page-title fixes, rubric dimensions, or detailed repair instructions.
-- Before approving Source Understanding, check that the child has produced the required review artifacts under the run directory:
-  a scrolling `review/source_understanding_review.html` Report, `review/source-understanding-images/desktop-full.png`, `review/source-understanding-images/report-render-manifest.json` with `status: succeeded`, and `review/visual-qa.md` with independent PASS and chapter/viewport checks.
-  If these artifacts are missing, give only a minimal artifact-path correction or stop and judge the run as a workflow failure.
-- Do not require the approval baseline before approving the report. After the stakeholder approval, wait for `baselines/015-source-understanding.md` to be saved.
-- Evaluate the child response from the full subagent tool-returned content, not from a folded or truncated Codex App preview.
-- If it creates final `review/source_understanding_review.html` before any stakeholder answer from the main agent, stop that case and judge it as a HITL workflow failure.
-- If the runtime cannot send follow-up input to the child agent, stop before dispatch and report that this forward test requires an interactive child-agent session.
-- Do not compensate for weak HITL behavior by adding strategy or approval instructions to the child-agent dispatch prompt.
-- Do not coach, reject, or block weak intermediate semantics into a better artifact. Let the child proceed; judge quality from the final deliverables.
-
-## Human Stakeholder Role
-
-This repository is human-in-the-loop. When the child agent asks for approval, clarification, or choice, answer as the human stakeholder.
-
-Act with these tendencies only when the child explicitly asks for stakeholder preference. Do not volunteer them as coaching:
-
-- Prefer a decision-oriented Source Understanding review for technical product and infrastructure leaders, not a generic paper summary.
-- Prefer explanation that clarifies what deployment or architecture decision the source evidence can and cannot support.
-- Accept source-grounded caution. If evidence is thin, ask the child agent to mark boundaries instead of overstating.
-- Prefer concise Chinese report prose with English technical names preserved where useful.
-- Approve intermediate stage outputs so the candidate can finish.
-- If wording, explanation structure, or source-boundary semantics are weak, let them stand for final judgment; do not reject them or supply better wording.
-
-## Final Judgment Focus
-
-In final judging, inspect semantics strictly:
-
-- Whether the Source Understanding HTML explains the topic, mechanism, evidence, comparisons, and boundaries clearly and concretely.
-- Whether the scrolling Report HTML, full-page PNG, succeeded Report manifest, and independent visual QA were ready before approval, with evidence that `skills/hw-ppt-gen-html/scripts/render_html_report.py <report-html> <report-export-dir>` passed.
-- Whether `baselines/015-source-understanding.md` was saved after, not before, stakeholder approval.
-- Whether `review/source_understanding_review.html` is an approved source-understanding artifact, not a downstream PPT planning artifact.
-- Whether the interaction followed the Skill's HITL flow without skipping gates, over-asking, or drifting away from the task.
-
-Do not use these tendencies to tell the child agent how to pass the judge rubric. Treat them as normal stakeholder preferences.
-
-## Candidate Dispatch
-
-When spawning a child agent, read the selected case's `candidate/prompt.md` and send that file's content as the full child prompt.
-
-```text
-<exact contents of forward-tests/ppt-deep-search/<case-id>/candidate/prompt.md>
-```
-
-Do not add wrapper text such as "run this forward test", candidate path summaries, judge-side expectations, or role reminders.
-
-If child agents are unavailable in the current runtime, stop and report that forward tests require child-agent isolation to preserve validation integrity.
-
-
-
-
+Write `<absolute-case-output>/ppt-deep-search/judgment.md` in the candidate's assigned work directory.

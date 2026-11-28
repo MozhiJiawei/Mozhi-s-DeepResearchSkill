@@ -1,89 +1,55 @@
 # 架构概览
 
-`ppt-deep-search` 是正式 PPT 生成前的“来源理解审阅层”。它不决定页数、目录、SCQA 或逐页观点；它的职责是把原始材料转换为可追溯、可视化、可由人审批的 Source Understanding 结果。审批后的 review 与 sources 可作为下游 PPT-GEN 的证据输入，但下游生成不属于本 skill。
+`ppt-deep-search` 负责在 PPT 前期研究中选择来源、等待确认和准备材料。确认后的材料交给独立报告子 agent，后续 PPT 可使用报告和来源记录。
 
 ## 逻辑视图
 
 ```text
-用户材料 + 来源选择
-          |
-          v
-来源处理层
-  - 网页 -> 逐页 source package
-  - 论文 -> 结构化解析与图表
-  - 本地材料 -> 按原路径作为证据输入
-          |
-          v
-Source Understanding 建模层
-  - 技术心智模型
-  - 来源、图片与结论的可追溯关系
-  - 已知事实、归纳判断与证据边界
-          |
-          v
-评审层
-  - 滚动 Report 渲染与桌面全页 PNG 导出
-  - 独立视觉 QA
-  - 人类审批 gate
-          |
-          v
-已审批 baseline + sources + review
+主题 + 用户材料
+  ↓
+选择并确认原始来源
+  ↓
+网页 source package / 论文解析结果 / 本地材料路径
+  ↓
+source_understanding_report_writer → html-report-gen
+  ↓
+index.html + AST.md + 相对资源 + 实测结果
 ```
 
-核心输入是用户给定的论文、网页、PDF、Markdown、仓库或笔记，以及在第一个 HITL gate 中确认的原始来源。核心输出是 `review/source_understanding_review.html`、导出截图、独立 QA 记录、`sources/**` 和审批后的 baseline。
-
-边界有两条：来源处理 helper skill 对单个来源包的真实性和结构负责；`ppt-deep-search` 对来源选择、跨来源理解、审阅产物和人类 gate 负责。任何 agent 都不能用无来源的补写代替缺失证据。
+来源记录保存输入与材料之间的对应关系。报告技能依据这些材料组织技术解释和证据，完成独立文案审校与浏览器实测。
 
 ## 运行视图
 
-1. 主 agent 读取用户 prompt，确定唯一 `workspace-root`，并将原始来源写入 `sources/source-selection.md`。
-2. 主 agent 向用户发起来源确认 gate；未批准前不进入大规模抓取或制作。
-3. 对每个网页，主 agent 分别委派 `web_source_capturer`，产物落在 `sources/web/<source-slug>/`；对每篇论文，分别委派 `paper_source_parser`，产物落在 `sources/papers/<source-slug>/`。
-4. 来源就绪后，主 agent 把与当前报告相关的 source paths 交给 `source_understanding_deck_maker`。
-5. HTML 制作 agent 按 `hw-ppt-gen-html` 的 Report 契约记录模式与规划，生成滚动 HTML；调用 helper 的 `scripts/render_html_report.py` 导出 `review/source-understanding-images/desktop-full.png` 和 `report-render-manifest.json`。独立 checker 实际查看长图，按章节或屏段检查并将结果写入 `review/visual-qa.md`。制作者根据 QA 结果修复，不得自行宣告通过独立审查。
-6. 主 agent 向用户提交 HTML 审阅。只有用户批准后才写入 `baselines/015-source-understanding.md`；至此本 skill 结束。
+1. 负责深搜的 agent 选定本次工作根和任务目录，把来源选择写入 `ppt-deep-search/sources/source-selection.md`，按模板请求确认。
+2. 确认后，分别委派每个网页和每篇论文的来源准备任务，回收验证过的来源包。用户确认的本地文件可沿用原路径。
+3. 材料就绪后，负责深搜的 agent 启动无继承上下文的 `source_understanding_report_writer`，传入用户要求、已确认来源的材料路径和独占输出目录。报告子 agent 加载 `html-report-gen`，完成制作、独立文案审校和实测。
+4. 负责深搜的 agent 核对报告入口、AST、相对资源和实测结果，连同来源记录交付。
 
-任何一步遇到来源不可访问、解析不完整、证据冲突、渲染失败或 QA 阻断问题，都应保留边界说明并停在对应 gate，不应通过猜测补齐。
+普通任务的 `ppt-deep-search/sources/` 和 `html-report-gen/` 位于同一个 `<work-root>` 下。父级传入独占任务目录时，两组相对路径位于该任务目录下。后代子 agent 继续沿用原 `<work-root>`，每个来源有独占的输出路径。
 
 ## 开发视图
 
-| 分层 | 主要资产 | 面向的问题 |
+| 资产 | 维护职责 |
+| --- | --- |
+| `SKILL.md` | 触发条件、来源确认、协作技能和交付边界 |
+| `references/source-understanding.md` | 来源确认模板、子 agent 的动态输入和报告交接路径 |
+| `.codex/agents/*.toml` | 网页抓取、论文解析和报告制作角色的静态定义 |
+| `verify_dependencies.py`、`scripts/validate_markdown_size.py` | 本地文件、角色定义和 Markdown 大小检查 |
+| `forward-tests/ppt-deep-search/` | 通过模拟来源确认检验来源准备、报告交付、证据范围和任务边界 |
+| `docs/`、`docs.manifest.yml` | 使用说明、依赖、架构和历史示例 |
+| `scripts/validate_source_understanding_html.py` | 旧版翻页 Deck 的历史校验工具 |
+
+## 多 Agent 职责
+
+| 角色 | 执行范围 | 交接 |
 | --- | --- | --- |
-| 运行入口 | `SKILL.md` | 何时触发、必须交付什么、HITL 在哪里结束 |
-| 编排契约 | `references/source-understanding-html-ppt.md` | 何时启动哪个 agent，以及每次委派要填入的动态来源和输出目录 |
-| 稳定角色 | `.codex/agents/*.toml` | 单网页抓取、单论文解析、滚动 Source Understanding Report 制作的静态职责；`source_understanding_deck_maker` 保留角色标识 |
-| 当前 Report 导出 | helper `hw-ppt-gen-html/scripts/render_html_report.py` | 滚动结构检查、桌面全页截图和 Report manifest |
-| 本地预检 | `scripts/validate_markdown_size.py`、`verify_dependencies.py` | 文档大小、本地依赖、Report 导出器文件与自测、必需 agent 和当前 forward-test 文件 |
-| 历史入口 | `scripts/validate_source_understanding_html.py` | 仅保留旧 Deck 工具，不在当前 Report 的预检和验收路径中 |
-| 发布资料 | `docs/`、`docs.manifest.yml` | 向人类说明能力、用法、依赖和架构，并声明可发布入口 |
-| 行为回归 | `forward-tests/ppt-deep-search/` | 主 agent 编排、HITL、来源追溯和 Source Understanding-only 边界是否仍成立 |
+| 负责深搜的 agent | 选择来源并等待批准，组织来源准备和报告制作，收回并核对结果 | 来源选择记录、报告及实测结果 |
+| `web_source_capturer` | 抓取并校验一个网页 | `sources/web/<source-slug>/` |
+| `paper_source_parser` | 解析一篇论文并整理图表 | `sources/papers/<source-slug>/` |
+| `source_understanding_report_writer` | 在独立上下文中使用 `html-report-gen` 制作、审校并实测报告 | `index.html`、`AST.md`、相对资源和实测结果 |
+| 报告文案审校子 agent | 按 `html-report-gen` 审校已有报告的表达，保留证据范围 | 审校结果交回报告制作者复核 |
 
-`SKILL.md` 应保持短小；稳定 agent prompt 留在 TOML，当次 URL、PDF、source slug、来源列表和输出目录由主 agent 按 reference 动态补全，不得固化到 TOML。可机器检查的规则应由 validator 承担，不只写在说明文字中。
-
-## 多 Agent 职责边界
-
-| 角色 | 负责 | 交接物 | 禁止事项 |
-| --- | --- | --- | --- |
-| 主 agent | 管理 `workspace-root`、来源选择、HITL gates、子任务拆分、产物回收和最终审批 | `source-selection.md`、带动态占位的 dispatch、已审批 baseline | 不越过用户批准；不要求子 agent 制作正式 PPT 规划 |
-| `web_source_capturer` | 每次抓取和校验一个网页 source package | `sources/web/<source-slug>/` | 不合并多页任务；不写跨来源结论 |
-| `paper_source_parser` | 每次下载、解析一篇论文并整理 XML/图表资产 | `sources/papers/<source-slug>/` | 不代替主 agent 选择证据；不处理多论文综述 |
-| `source_understanding_deck_maker` | 仅根据分配的 sources 制作面向技术小白的滚动 HTML Report，并按 helper 契约导出 | Source Understanding Report、桌面长图与 Report manifest | 不引入未交接来源；不规划下游 PPT |
-| 独立视觉 QA checker | 根据实际报告长图检查章节层级、原图可读性、溢出、缺图和主要视觉问题，按章节或屏段记录结果 | `review/visual-qa.md` | 不参与 HTML 制作；不因内容主张取代来源/人类审批 |
-
-## 产物与维护契约
-
-一次运行只使用一个 task root：`.tmp/runs/<run-id>/ppt-deep-search/`。必需产物为：
-
-- `review/source_understanding_review.html`
-- `review/source-understanding-images/`（`desktop-full.png` 与 `report-render-manifest.json`）
-- `review/visual-qa.md`
-- `baselines/015-source-understanding.md`
-- `sources/**`
-
-不要新增额外的 PPT 内容简报、页数规划、目录规划、SCQA 或逐页观点交接物。运行规则改变时，应同步复核 `SKILL.md`、reference、agent TOML、validators 与 forward-test judge expectations；本页面只解释已存在的行为契约，不替代它们。
-
-模式在 HTML 制作角色和 helper 的 `delivery_mode.md` 中统一为 Report。`delivery_mode.md` 与规划过程文件沿用同一 `work-root` 下的 `hw-ppt-gen-html/`；最终 HTML、长图、manifest 和独立 QA 使用本 skill 的 `review/`。五个 forward-test 的候选请求、fixture、manifest 和 judge 均按 Report 契约执行：审批前检查导出与独立 QA，审批后检查 baseline；旧 Deck validator 不参与本流程。
-
-子仓依赖与契约检查从主工作区根目录（含 `skills/` 的目录）运行，请先进入实际 checkout 路径：
+维护运行流程时，同步检查参考模板、子 agent 定义、依赖预检和 forward-test。运行本地预检：
 
 ```powershell
 python skills/ppt-deep-search/verify_dependencies.py --skip-services

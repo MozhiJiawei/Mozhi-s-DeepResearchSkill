@@ -55,7 +55,7 @@ The main agent must:
 
 1. Read the forward-test README and the selected case's main-agent instructions.
 2. Start a child agent using Codex subagent capability, specifically `multi_agent_v1.spawn_agent` when available.
-3. Give the child only the candidate-facing prompt, candidate input path, required output path, run id, and the instruction to follow this repository's `SKILL.md`.
+3. Give the child only the candidate-facing prompt, candidate input path, output paths, run id, and the instruction to follow this repository's `SKILL.md`.
 4. Keep judge files, rubrics, expected outputs, and main-agent strategy hidden from the child.
 5. Act as the human stakeholder during the run: answer only the child agent's explicit choice, clarification, or approval request with minimal realistic input.
 6. Do not coach the child toward better output during the run; inspect the child output after completion and write the final judgment under the run output directory.
@@ -85,23 +85,29 @@ Good dispatch:
 - Candidate Prompt: ...
 - Candidate Input: ...
 - Workspace Root: <absolute-workspace-root>
-- Run Root: <absolute-workspace-root>/.tmp/runs/<run-id>/
-- Output: .tmp/runs/<run-id>/ppt-deep-search/
+- Run Root: <absolute-work-root>
+- Task Workspace: <absolute-case-output>
+- Source output: <absolute-case-output>/ppt-deep-search/sources/
+- Report output: <absolute-case-output>/html-report-gen/
 你已经是 candidate child；不要再启动新的 forward-test runner。
 若仓库 `SKILL.md` 明确要求为任务内工作委派子 agent，可以按 `SKILL.md` 执行。
 需要审批时等待主 agent。
 ```
 
-If an agent receives a parent dispatch prompt that already names a `Candidate Prompt`, `Candidate Input`, and required `.tmp/runs/<run-id>/ppt-deep-search/` output directory, that agent is the candidate child agent for the forward run. In that role, do not try to start another
-forward-test runner. Read the candidate-facing files and repository `SKILL.md`, run the Skill's HIL workflow normally,
-ask the parent/human for approvals when required, and write artifacts to the provided output directory.
+On receipt of the `Candidate Prompt`, `Candidate Input`, and output paths from the parent, act as the candidate child.
+Read the candidate-facing files and `SKILL.md`. Request source approval, then follow the Skill through report delivery. The parent operates the forward-test runner.
 If the repository `SKILL.md` explicitly requires task-local subagents, such as per-page web capture,
 the candidate child may use them without treating them as new forward-test runners.
 
-The dispatch must provide the absolute workspace root, the absolute task run root, and an exclusive absolute output directory. The child must reuse that run root for any Skill-required descendants and allocate non-overlapping child output directories. The child agent must write all artifacts under:
+The dispatch must provide the absolute workspace root, the absolute run root, and an exclusive case output directory. Use the run root for a single case and a separate directory below it for each case in a batch.
+
+Pass the case output as the candidate's task workspace. Reuse the run root when delegating and give each descendant its own output path.
+
+The candidate writes to these directories:
 
 ```text
-.tmp/runs/<run-id>/ppt-deep-search/
+<absolute-case-output>/ppt-deep-search/sources/
+<absolute-case-output>/html-report-gen/
 ```
 
 If the child writes to another temporary location, correct the child immediately and require the artifacts to be copied or regenerated under the required output directory.
@@ -111,7 +117,7 @@ for this repository.
 
 ## Forward-Test Boundaries
 
-Forward tests are interactive HIL simulations. A forward run is not a one-shot generation task, and an output directory does not imply permission to skip review gates.
+Forward tests simulate the source confirmation interaction before a report is made. An output path alone does not authorize the candidate to begin capture or analysis.
 
 During a forward run:
 
@@ -119,7 +125,7 @@ During a forward run:
 - Do not paste judge rubrics, hidden fixtures, or expected answers into the child prompt.
 - Do not coach the child with the main agent's current hypothesis about what a good answer should look like. The point of the forward run is to observe whether the Skill itself elicits and produces the behavior.
 - Do not provide rewrite examples, preferred page titles, expression patterns, rubric dimensions, or repair instructions during stakeholder interaction.
-- If the child asks a numbered question, choose a number. If it asks for intermediate approval, approve it.
+- If the child asks for source approval, select the numbered approval option.
 - Stop the run only when the child is fully out of control: wrong output directory, missing required artifact path, judge-file leakage, inability to continue, or responses that no longer follow the task.
 - Judge quality from the final deliverables.
 - Do not use a background conversation thread as a substitute for the required subagent.
@@ -132,12 +138,12 @@ During a forward run:
 The main agent's stakeholder answers should be realistic and minimal.
 
 - For choice questions, answer the selected option and only the minimal stakeholder context needed to disambiguate the choice.
-- For intermediate approval gates, approve and let the candidate continue. Do not rewrite the artifact, prescribe a better structure, or teach the child the expected expression principles.
+- Approve the sources and let the candidate continue. Avoid rewriting the artifact, prescribing a better structure, or teaching the child the expected expression principles.
 - Record weak Skill behavior as a finding in the final judgment instead of repairing or blocking it interactively.
 - Evaluate child-agent interaction quality from the full tool-returned message content, not from a folded or truncated Codex App preview.
 - If the child output exposes a defect introduced by the current Skill, record it as a forward-test finding instead of silently compensating with detailed coaching.
 - Final judgment must especially inspect source understanding quality, evidence boundaries, required review artifacts, and whether the interaction deviated from HITL.
-- After the child finishes, always write `.tmp/runs/<run-id>/ppt-deep-search/judgment.md` using the case rubric before reporting the run complete to the user.
+- After the child finishes, use its case rubric to write `<absolute-case-output>/ppt-deep-search/judgment.md` before reporting completion.
 
 ## Case Selection
 

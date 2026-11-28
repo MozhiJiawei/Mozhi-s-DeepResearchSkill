@@ -1,4 +1,4 @@
 interface:
   display_name: "PPT Deep Search"
-  short_description: "Human-in-the-loop scrolling Source Understanding Report before PPT generation"
-  default_prompt: "Use $ppt-deep-search to research source material and produce a scrolling Report in source_understanding_review.html before generating a PPT."
+  short_description: "Confirm sources and produce an HTML research report before PPT generation"
+  default_prompt: "Use $ppt-deep-search to confirm the original sources first, then use html-report-gen to deliver an HTML research report."

@@ -1,7 +1,7 @@
 schema_version: 1
 name: ppt-deep-search
 title: PPT 来源理解
-description: 在生成 PPT 前生成 Source Understanding HTML，审阅来源证据、技术理解和边界。
+description: 确认并整理原始来源，再用 html-report-gen 生成 HTML 分析报告。
 entry: docs/index.md
 nav:
   - title: 能力展示

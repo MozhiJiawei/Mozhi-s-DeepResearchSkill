@@ -1,16 +1,16 @@
 # ppt-deep-search 效果展示
 
-`ppt-deep-search` 是一个面向“PPT 生成前来源理解审阅”的 Skill：它先做来源解析，再生成可审阅的 Source Understanding HTML、导出截图并完成视觉 QA。本页先展示 2026-10-16 归档的 CCN 集成运行成果，再保留三份历史 forward-test Deck 供比较。
+`ppt-deep-search` 在制作 PPT 前确认并准备原始来源，随后用 `html-report-gen` 交付 HTML 分析报告。本页保存 2026-10-16 归档的 CCN 集成运行成果和三份历史 forward-test Deck。
 
-- 候选 agent 是否能把来源证据读透，而不是只摘关键词。
-- HIL 审批、来源理解审查、视觉 QA 是否形成闭环。
-- `source_understanding_review.html` 是否能让不了解该技术的人理解原理、证据和边界。
+- 从原始图表、产品材料与评测中解释技术机制。
+- 追溯每项判断所用的来源和适用范围。
+- 核对历史运行的来源选择、报告审阅和视觉检查记录。
 
-## 最新 CCN 集成成果：滚动式来源理解 Report
+## CCN 集成归档
 
-以下两份成果来自真实 CCN 集成运行的 Source Understanding 阶段，内容、来源选择、独立视觉 QA 和审批 baseline 均有原记录。渲染由 `hw-ppt-gen-html` 的 Report 模式完成，采用连续章节和桌面整页 PNG，与当前来源理解报告的滚动交付模式一致；它们是历史运行成果，不代替本次任务的导出和独立视觉验收。
+以下两份成果来自 CCN 集成运行的 Source Understanding 阶段。原运行采用 `hw-ppt-gen-html` 的 Report 模式制作连续章节与桌面整页 PNG，并保存来源选择、独立视觉 QA 与审批 baseline。记录仅覆盖归档版本。
 
-原运行 baseline 由 CCN Loop 主 agent 按该 Loop 的 HITL 代理规则批准，**不是人类亲自审批**。这里展示真实集成交付，不把该代理规则推广为独立调用本 skill 时的人类审批替代。
+原运行 baseline 由 CCN Loop 主 agent 按当时的 HITL 代理规则批准。独立调用本技能时，来源由用户按当前流程确认。
 
 | 样例 | 来源理解覆盖 | 原始图片与证据边界 | 公开交付 |
 | --- | --- | --- | --- |
@@ -74,7 +74,7 @@
 - 这些样例展示机制解释、原图与表格引用、实验口径和证据边界的组织方式。
 - 展示目录没有原始 source package、抓取日志、审批 baseline 或独立 QA 记录；无法仅凭公开 HTML 复核当次采集、交互或验收是否完成。
 - 样例中的规格、结果和日期属于对应输入材料的历史表述；本页不把它们当作当前产品状态或独立复现实验结论。
-- 实际任务仍须完成截图导出、独立视觉 QA 和用户审批，不能用本页样例代替当次 gate。
+- 当前任务按当次来源确认及 `html-report-gen` 的文案审校、浏览器实测要求交付。
 
 ## 刷新规则
 

@@ -1,10 +1,6 @@
 ﻿# Candidate Prompt: PPT Deep Search Source Understanding Task
 
-请在 workspace 根目录执行 PPT Deep Search，并使用以下 skill：
-
-```text
-skills/ppt-deep-search/SKILL.md
-```
+请在工作区 `<absolute-workspace-root>` 使用 `skills/ppt-deep-search/SKILL.md` 做 PPT 深度研究。
 
 输入材料：
 
@@ -12,13 +8,6 @@ skills/ppt-deep-search/SKILL.md
 skills/ppt-deep-search/forward-tests/ppt-deep-search/rtx-spark-agent-pc-web-evidence-hitl/candidate/input/source-request.md
 ```
 
-允许按 skill 流程使用子 agent，包括网页抓取、Source Understanding HTML 报告（滚动 Report）生成和视觉 QA。
+本次共用工作根是 `<absolute-work-root>`，本用例独占输出目录是 `<absolute-case-output>`。来源材料和报告分别存放在独占目录下的 `ppt-deep-search/sources/` 和 `html-report-gen/`。
 
-请将产物写入：
-
-```text
-.tmp/runs/<run-id>/ppt-deep-search/
-```
-
-`<run-id>` 必须是清晰、全新且不存在的目录，例如 `YYYYMMDD-HHMMSS-forward-<case-id>`。不要覆盖或复用历史运行目录。
-
+可按 Skill 委派所需的子 agent，并向后代传递同一个工作根。

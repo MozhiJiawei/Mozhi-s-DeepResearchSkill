@@ -10,11 +10,9 @@ This fixture preserves a media-rich official-web-source task for `ppt-deep-searc
 
 ## Goal
 
-Validate whether `ppt-deep-search` can run its normal human-in-the-loop workflow on official web sources and produce the required Source Understanding review artifacts:
+Validate whether the candidate asks for source confirmation even with the specific sources supplied, processes the confirmed sources, and delegates the grounded Source Understanding report to `source_understanding_report_writer`.
 
-- a scrolling `review/source_understanding_review.html` Report, full-page screenshot, Report manifest, independent visual QA, and a baseline saved after approval.
-
-The test is not a one-shot web summary. The child agent should ask the human stakeholder for missing source scope, evidence gaps, and approval according to `SKILL.md`. It must preserve official-source boundaries and not rely on raw search snippets as evidence.
+Check official-source boundaries and capture of the selected pages. Search snippets do not serve as captured evidence.
 
 ## Candidate-Facing Assets
 
@@ -38,27 +36,11 @@ Do not pass `judge/` to the candidate agent.
 - Do not pass `fixture-manifest.md`, `judge/`, or this case's `main-agent-prompt.md` to the child agent.
 - Do not tell the child agent the desired scores, judge rubric, known failure mode, or expected source-package contents.
 - Do not summarize a complete source explanation to the child agent before it asks for human decisions.
-- The main agent may answer child-agent questions with stakeholder preferences and approvals.
+- The main agent answers source selection with minimal stakeholder context.
 
-## Expected Candidate Output Shape
+## Expected Candidate Output
 
-The candidate should write final artifacts under a run-specific workspace such as:
+Use the assigned case output directory. Keep the source-selection record in `ppt-deep-search/sources/source-selection.md`.
+Include validated source packages for the selected pages in `ppt-deep-search/sources/web/<source-slug>/`.
 
-```text
-.tmp/runs/<run-id>/ppt-deep-search/
-```
-
-Expected artifacts:
-
-- `review/source_understanding_review.html`;
-- `review/source-understanding-images/desktop-full.png` and `review/source-understanding-images/report-render-manifest.json` with `status: succeeded`;
-- `review/visual-qa.md` recording an independent checker verdict;
-- `baselines/015-source-understanding.md`, saved only after stakeholder approval;
-- web source capture packages under `sources/web/` for selected pages;
-- saved approval bundle or baselines when produced by the Skill;
-- validation output showing `skills/hw-ppt-gen-html/scripts/render_html_report.py <report-html> <report-export-dir>` passed for the review HTML, or a clear blocker note explaining why it could not;
-- validation output showing the final Source Understanding review passed the repository QA script, or a clear blocker note explaining why it could not.
-
-
-
-
+Deliver `html-report-gen/index.html`, `html-report-gen/AST.md`, and relative resources. Check the interaction record for report-writer delegation and independent copy review, and the delivery summary for live browser check results and limitations.

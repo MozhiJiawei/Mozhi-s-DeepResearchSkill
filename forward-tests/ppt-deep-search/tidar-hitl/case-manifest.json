@@ -10,12 +10,10 @@
     "autoregression",
     "source-grounding"
   ],
-  "delivery_mode": "Report",
   "expected_artifacts": [
-    "review/source_understanding_review.html",
-    "review/source-understanding-images/desktop-full.png",
-    "review/source-understanding-images/report-render-manifest.json",
-    "review/visual-qa.md",
-    "baselines/015-source-understanding.md"
+    "ppt-deep-search/sources/source-selection.md",
+    "ppt-deep-search/sources/papers/",
+    "html-report-gen/index.html",
+    "html-report-gen/AST.md"
   ]
 }

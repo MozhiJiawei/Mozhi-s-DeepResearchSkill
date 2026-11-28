@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Dependency check for ppt-deep-search.
-
-This script is the stable host-facing dependency gate for the skill. Most
-validators use only the Python standard library; scrolling Report export uses the
-hw-ppt-gen-html Report exporter and local Playwright with Chromium.
-"""
+"""Check the local files and validators required by the ppt-deep-search workflow."""
 
 from __future__ import annotations
 
@@ -26,30 +21,33 @@ def main() -> int:
     root = Path(__file__).resolve().parent
     workspace_root = root.parent.parent
     codex_agents_root = root / ".codex" / "agents"
-    report_exporter = workspace_root / "skills" / "hw-ppt-gen-html" / "scripts" / "render_html_report.py"
+    expected_agents = {
+        "web_source_capturer": codex_agents_root / "web_source_capturer.toml",
+        "paper_source_parser": codex_agents_root / "paper_source_parser.toml",
+        "source_understanding_report_writer": codex_agents_root / "source_understanding_report_writer.toml",
+    }
+    forward_tests_root = root / "forward-tests" / "ppt-deep-search"
     required = [
-        codex_agents_root / "web_source_capturer.toml",
-        codex_agents_root / "paper_source_parser.toml",
-        codex_agents_root / "source_understanding_deck_maker.toml",
+        *expected_agents.values(),
         root / "SKILL.md",
         root / "docs" / "architecture_design.md",
         root / "scripts" / "validate_markdown_size.py",
         root / "agents" / "openai.yaml",
-        root / "references" / "source-understanding-html-ppt.md",
+        root / "references" / "source-understanding.md",
         workspace_root / "skills" / "web-article-capture" / "SKILL.md",
         workspace_root / "skills" / "web-article-capture" / "scripts" / "validate_capture_package.py",
         workspace_root / "skills" / "web-article-capture" / "references" / "output-contract.md",
-        workspace_root / "skills" / "hw-ppt-gen-html" / "SKILL.md",
-        report_exporter,
+        workspace_root / "skills" / "html-report-gen" / "SKILL.md",
         workspace_root / "skills" / "grobid_pdf_skill" / "SKILL.md",
-        root / "forward-tests" / "ppt-deep-search" / "README.md",
-        root / "forward-tests" / "ppt-deep-search" / "main-agent-prompt.md",
+        forward_tests_root / "README.md",
+        forward_tests_root / "main-agent-prompt.md",
     ]
-    for case_dir in sorted((root / "forward-tests" / "ppt-deep-search").glob("*-hitl")):
+    for case_dir in sorted(forward_tests_root.glob("*-hitl")):
         required.extend(
             [
                 case_dir / "main-agent-prompt.md",
                 case_dir / "candidate" / "prompt.md",
+                case_dir / "fixture-manifest.md",
                 case_dir / "judge" / "rubric.md",
                 case_dir / "case-manifest.json",
             ]
@@ -67,11 +65,6 @@ def main() -> int:
             print(f"  - {item}")
         return 1
 
-    expected_agents = {
-        "web_source_capturer": codex_agents_root / "web_source_capturer.toml",
-        "paper_source_parser": codex_agents_root / "paper_source_parser.toml",
-        "source_understanding_deck_maker": codex_agents_root / "source_understanding_deck_maker.toml",
-    }
     for agent_name, agent_path in expected_agents.items():
         text = agent_path.read_text(encoding="utf-8")
         if f'name = "{agent_name}"' not in text:
@@ -111,54 +104,8 @@ def main() -> int:
         return 1
     safe_print(markdown_size_check.stdout.strip())
 
-    report_exporter_self_test = subprocess.run(
-        [sys.executable, str(report_exporter), "--self-test"],
-        cwd=root,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-    )
-    if report_exporter_self_test.returncode != 0:
-        print("[ERROR] Source Understanding Report exporter self-test failed:")
-        safe_print((report_exporter_self_test.stdout + report_exporter_self_test.stderr).strip())
-        return 1
-    safe_print(report_exporter_self_test.stdout.strip())
-
-    playwright_check = subprocess.run(
-        [
-            sys.executable,
-            "-c",
-            (
-                "from playwright.sync_api import sync_playwright\n"
-                "with sync_playwright() as p:\n"
-                "    browser = p.chromium.launch()\n"
-                "    browser.close()\n"
-                "print('[OK] Python Playwright + Chromium available for Source Understanding image export.')\n"
-            ),
-        ],
-        cwd=root,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-    )
-    if playwright_check.returncode != 0:
-        print("[ERROR] Source Understanding image export requires local Python Playwright + Chromium:")
-        print("  - Problem: Playwright import or Chromium launch failed.")
-        print(
-            "  - React: Install with `python -m pip install playwright` and "
-            "`python -m playwright install chromium`, then rerun `python verify_dependencies.py`."
-        )
-        safe_print((playwright_check.stdout + playwright_check.stderr).strip())
-        return 1
-    safe_print(playwright_check.stdout.strip())
-
-    print("[OK] Python standard library dependencies available for text validators.")
-    print("[OK] No required external services or hardware dependencies.")
-    print("[OK] Source Understanding scrolling Report export uses hw-ppt-gen-html/scripts/render_html_report.py.")
+    print("[OK] Local source and report agents, helper entry points and forward-test files are available.")
+    print("[OK] HTML report handoff uses skills/html-report-gen/SKILL.md.")
     if args.skip_services:
         print("[OK] --skip-services accepted; local dependency checks still ran.")
     return 0
